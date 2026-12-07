@@ -67,7 +67,7 @@ Essa opção reduz serviços externos e mantém a fila junto ao Postgres. Supaba
 | Supabase Auth, Postgres e Storage privado | Approved | Auth gerenciado, transações, armazenamento de objetos e RLS |
 | Vercel para web e rotas Node limitadas | Approved para baseline do MVP | Deploy integrado; exige jobs limitados e upload direto |
 | Supabase Queues + Cron | Proposed | Postgres-native, mas adiciona operação e depende de recursos em evolução |
-| FIT como primeira ingestão; Garmin como adapter | Approved | Importação histórica não depende de aprovação de API |
+| FIT para desenvolvimento/validação; Garmin como adapter | Approved | Exercita a ingestão sem depender de aprovação de API; a fonte de produção continua aberta |
 | Astryx e Apache ECharts | In validation | Validar compatibilidade, acessibilidade e necessidades reais de UI/gráficos |
 | Microsserviços e warehouse | Deferred | Sem evidência de volume que justifique custo e operação |
 
