@@ -2,7 +2,7 @@
 document_id: PS-006
 title: Product Strategy Traceability Matrix
 status: Proposed
-version: 0.1
+version: 0.2
 last_updated: 2026-12-07
 owner: Product Strategy
 dependencies:
@@ -17,7 +17,15 @@ dependencies:
 
 Conectar a intenção estratégica à execução, permitindo identificar capacidades sem requisito, requisitos sem evidência, métricas sem evento e entregas sem justificativa.
 
-A matriz abaixo é uma primeira estrutura de auditoria. IDs e referências que ainda não estão versionados no repositório permanecem explicitamente pendentes.
+A matriz é uma estrutura de auditoria. Os FRs e User Stories estão consolidados, mas permanecem Proposed até a revisão cruzada.
+
+## Documentos de origem
+
+- [Functional Requirements](functional-requirements.md) — FR-01 a FR-14.
+- [User Stories & Acceptance Criteria](user-stories-and-acceptance-criteria.md) — US-01 a US-17.
+- [Product Analytics Specification](product-analytics-specification.md).
+- [MVP Definition](mvp-definition.md).
+- [Product Roadmap](product-roadmap.md).
 
 ## Cadeia de rastreabilidade
 
@@ -25,21 +33,22 @@ Objetivo → Capacidade → Requisito → User Story → Métrica/Dado → Event
 
 | Objetivo / problema | Capacidade | Requisito / história | Métrica ou dado | Analytics | Épico / entrega | Estado |
 |---|---|---|---|---|---|---|
-| Reduzir fragmentação | Data & Settings | Conectar fonte, importar e acompanhar sincronização | Cobertura, origem, qualidade | A definir | Ingestão confiável | Parcial |
-| Compreender evolução | Overview / Performance | Síntese atual e evolução por modalidade | Indicadores de evolução e período | A definir | Visão de performance | Parcial |
-| Entender o treino | Training | Histórico, detalhe e comparação de atividades | Atividades, contexto e comparabilidade | A definir | Histórico e investigação | Parcial |
-| Relacionar carga e recuperação | Recovery | Acompanhar recuperação e relações com carga | Baseline, qualidade e cobertura | A definir | Contexto de recuperação | Dependente de PI |
-| Encontrar padrões | Insights | Insights descritivos, comparativos, temporais e correlacionais | Evidências, confiança e limitações | A definir | Camada de insights | Dependente de PI |
-| Suportar múltiplas modalidades | Performance / Training | Análise por modalidade sem misturar escalas | Modalidade, unidade e metodologia | A definir | Inteligência multisport | Dependente de PI |
-| Aprofundar progressivamente | Modos de experiência | Entender, Investigar e Correlacionar | Uso e compreensão por modo | A definir | Profundidade progressiva | Parcial |
+| Reduzir fragmentação | Data & Settings | FR-01 a FR-03; US-01 a US-03 | Cobertura, origem, qualidade | Conexão, sincronização, cobertura | Ingestão confiável | Parcial |
+| Compreender evolução | Overview / Performance | FR-05 e FR-06; US-04 a US-06 | Indicadores de evolução e período | Overview, tendência, detalhe de métrica | Visão de performance | Parcial |
+| Entender o treino | Training | FR-03, FR-04 e FR-12; US-07 a US-10 | Atividades, contexto e comparabilidade | Histórico, detalhe, comparação | Histórico e investigação | Parcial |
+| Relacionar carga e recuperação | Recovery | FR-07 e FR-08; US-11 e US-12 | Baseline, qualidade e cobertura | Carga, recuperação, baseline | Contexto de recuperação | Dependente de PI |
+| Encontrar padrões | Insights | FR-09 a FR-11; US-13 a US-15 | Evidências, confiança e limitações | Insight, evidência, limitações, feedback | Camada de insights | Dependente de PI |
+| Suportar múltiplas modalidades | Performance / Training | FR-04, FR-05 e FR-13; US-06 e US-16 | Modalidade, unidade e metodologia | Segmentação por modalidade | Inteligência multisport | Dependente de PI |
+| Aprofundar progressivamente | Modos de experiência | FR-14; US-17 | Uso e compreensão por modo | mode_changed, metric_detail_viewed | Profundidade progressiva | Parcial |
 
 ## Lacunas atuais
 
-- Os documentos detalhados de FR-01 a FR-14 e US-01 a US-17 não estão presentes nesta árvore observada.
-- A taxonomia definitiva de eventos ainda não está documentada.
-- Os contratos e outputs completos de Performance Intelligence precisam estar disponíveis para fechar as linhas dependentes.
-- É necessário cruzar a matriz com Technical Architecture antes de aprovar o PRD.
-- É necessário definir DoR e DoD.
+- Revisar FRs e User Stories contra os documentos completos de Performance Intelligence.
+- Confirmar nomes finais de métricas, outputs, disponibilidade e critérios de confiança.
+- Confirmar contratos e eventos com Technical Architecture.
+- Definir quais capacidades entram no MVP e quais ficam posteriores.
+- Consolidar épicos e entregas do roadmap.
+- Validar a definição operacional de Athlete Understanding Events.
 
 ## Regra de atualização
 
