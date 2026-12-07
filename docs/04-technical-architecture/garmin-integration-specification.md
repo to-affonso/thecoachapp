@@ -9,70 +9,53 @@ dependencies:
   - TA-01
   - PI-02
   - PI-07
-  - Garmin Connect Developer Program access and contract
+  - acesso e contrato do Garmin Connect Developer Program
 ---
 
-# Objective
+# Objetivo
 
-Specify how Garmin may enter the product without coupling the canonical activity model to Garmin payloads or making access assumptions.
+Definir como Garmin pode ser integrada sem acoplar o modelo canônico aos payloads do provedor nem presumir aprovação ou capacidades indisponíveis.
 
-# Integration position
+# Posição de integração
 
-Garmin is a candidate official provider, not an MVP prerequisite. Build and validate the ingestion pipeline with FIT files first. Do not use unofficial Garmin Connect endpoints or user credential scraping as a product integration.
+Garmin é uma fonte oficial candidata, não um pré-requisito do MVP. Desenvolver o pipeline com arquivos FIT primeiro. Não usar endpoints pessoais não oficiais nem coletar credenciais Garmin por scraping como integração de produto.
 
-Garmin's official developer program currently describes Starter business access as limited-capacity, push-only and without historical data. Enterprise describes push or ping/pull, one month or more historical data, and tailored commercial terms. Therefore, an approved account may still not provide the historical backfill needed for early validation. Confirm the exact contract, payloads, quota and display obligations before enabling a production connector.
+O programa oficial descreve o acesso Starter Business como limitado, somente push e sem histórico. O Enterprise descreve push ou ping/pull, histórico de um mês ou mais e condições comerciais específicas. Mesmo com aprovação, o nível de acesso pode não resolver o backfill histórico. Confirmar contrato, payloads, cotas, atribuição e direitos de uso antes de habilitar produção.
 
-# Provider adapter
+# Adapter e proveniência
 
-Implement a Garmin adapter that maps approved payloads into the same canonical intake contract used by FIT. Keep provider-specific fields in source metadata or the retained source payload; do not make Garmin field names the canonical schema.
+O adapter Garmin mapeia dados autorizados ao mesmo contrato canônico usado pelo FIT. Campos específicos ficam em metadados ou payload de origem permitido; não se tornam o schema canônico.
 
-The adapter must preserve:
+Preservar: produto/API e versão; ID externo; usuário/conexão; evento, recebimento e atualização; cursor de sincronização; escopos e estado de consentimento; presença, unidade, método e qualidade dos campos; referência ao payload quando permitida; versão da transformação. Tokens ficam criptografados no servidor, nunca em browser, URL ou logs.
 
-- provider name and API/data product;
-- source user/connection identifier, encrypted tokens and granted scopes;
-- provider activity/record ID and event time;
-- received time, provider update time and sync cursor;
-- original payload reference or source object, where contractually allowed;
-- field presence, unit, source method and quality;
-- API schema/version and transformation version.
+# Ciclo de sincronização
 
-Do not persist Garmin credentials in client storage, URLs, logs or application analytics. Disconnecting revokes future pulls/webhooks as permitted by provider mechanisms.
+1. Autorizar o atleta pelo fluxo oficial aprovado.
+2. Guardar tokens e escopos no servidor; registrar consentimento e estado.
+3. Receber push ou executar pull/ping conforme contrato.
+4. Validar assinatura/autenticidade e proteção contra replay de webhooks.
+5. Responder prontamente ao provedor e enfileirar job idempotente.
+6. Buscar detalhes adicionais somente se o acesso permitir.
+7. Aplicar rate limits, retries limitados e backoff; encaminhar falhas persistentes para inspeção.
+8. Exibir estado da conexão, última sincronização e erros recuperáveis.
+9. Ao desconectar, interromper nova ingestão, revogar tokens e aplicar a política publicada para dados existentes.
 
-# Synchronization lifecycle
+# FIT como caminho inicial e contingência
 
-1. Athlete authorizes Garmin through the approved OAuth or Garmin-specified flow.
-2. Store tokens encrypted server-side and record scopes, consent and connection state.
-3. Receive provider push notifications or perform approved pull/ping according to contract.
-4. Verify webhook authenticity and replay protection before accepting data.
-5. Acknowledge the event promptly, then enqueue a small idempotent processing job.
-6. Fetch additional data only if the approved product access permits it.
-7. Apply provider rate limits, bounded retries and backoff; dead-letter persistent failures for inspection.
-8. Store connection health, last successful sync and recoverable error state for the user.
-9. On disconnect, stop new ingestion and execute the selected source-data retention/deletion policy.
+Cada FIT gera objeto de origem e registro de ingestão. O parser produz atividades, segmentos e observações selecionadas, mantendo hash do arquivo, versão do parser e relatório de qualidade. O arquivo original só pode ser reprocessado enquanto retido.
 
-# FIT-first fallback contract
+O SDK oficial `@garmin/fitsdk` declara suporte a Node.js 14+ e ESM, mas sua licença Garmin tem restrições de uso/distribuição. Não adotá-lo em serviço ao cliente antes de revisão jurídica confirmar que o uso pretendido cabe na licença. Se não couber, avaliar alternativa com licença adequada e validar campos no corpus.
 
-FIT import uses the same source adapter boundary. Each upload creates a source object and ingestion record; decoding results are normalized into provider-independent activity, segment and selected observation records. Preserve the FIT file hash, parser version and field-quality report. The original FIT may be reprocessed only while it is retained. Garmin publishes an official JavaScript decoder, `@garmin/fitsdk`, supporting Node.js 14+ and ESM. Its package points to a custom FIT SDK License Agreement rather than a standard permissive open-source license; the agreement includes restrictions on use and distribution. Do not adopt it for the customer-facing service until qualified legal review confirms the intended use is within the grant. If not, assess an alternative parser and validate field parity against the corpus.
+Deduplicação: preferir atleta + provedor + ID estável. Para FIT, atleta + hash identifica arquivo idêntico. Fingerprints de horário, modalidade e duração servem como suspeita de duplicidade, não para fusão silenciosa. Manter fontes ligadas e sinalizar colisões.
 
-Deduplication:
-- Preferred key: athlete + provider + stable provider activity ID.
-- FIT identity: athlete + content hash; optionally propose a probable duplicate using start-time, sport and duration fingerprint.
-- Do not silently merge uncertain cross-source matches. Keep source links and expose collision/duplicate status for resolution.
+# Campos e ausência
 
-# Data fields and absence
+Entradas mínimas de atividade: início e offset/timezone de origem quando disponível, modalidade/esporte, duração elapsed e identidade da fonte. Distância, moving time, FC, potência, pace/velocidade, laps, amostras, dispositivo e carga são opcionais, com unidade e método. Ausência permanece unknown; não inferir campo apenas porque existe no perfil FIT ou na API.
 
-Minimum activity inputs are start time with source timezone/offset, modality/sport, elapsed duration, and source identity. Distance, moving duration, heart rate, power, pace/speed, laps, samples, device and load are nullable and carry units/source-method metadata. Missing values stay unknown. Do not assume a Garmin field exists merely because it is documented in a FIT profile or API.
+# Gates de contrato e conformidade
 
-# Contract, attribution and compliance gates
+Antes da produção, registrar produtos e escopos autorizados; entrega, histórico, capacidade e cotas; limites de retenção, derivação e exclusão; atribuição de marca; assinatura OAuth/webhook; termos comerciais e suporte.
 
-Before production approval, record:
-- exact API products and scopes approved for the business;
-- delivery mode, historical window, user capacity, rate limits and recovery behavior;
-- permitted storage, derived use, deletion, data-subject request and retention terms;
-- Garmin attribution and trademark requirements for each affected UI surface;
-- webhook signing, OAuth requirements and security contact/process;
-- commercial fees and support commitments.
+# Critérios de encerramento
 
-# Status and completion criteria
-
-**In validation** until official access and terms are confirmed. This document is complete as an integration design when the adapter contract, sync lifecycle, fallback, idempotency and gating checklist are stable. Garmin access itself is an external launch dependency, not a blocker to completing FIT-first architecture or development.
+A especificação está completa quando adapter, sincronização, idempotência, contingência FIT e gates estiverem definidos. Acesso Garmin é dependência externa de lançamento, não impede concluir a arquitetura FIT-first.
