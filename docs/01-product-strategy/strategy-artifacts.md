@@ -2,7 +2,7 @@
 document_id: PS-001
 title: Product Strategy — Artifact Catalog
 status: Proposed
-version: 0.2
+version: 0.3
 last_updated: 2026-12-07
 owner: Product Strategy
 dependencies:
@@ -21,7 +21,7 @@ Este arquivo registra o que foi desenvolvido no planejamento da conversa referen
 | Functional Requirements | Proposed | Requisitos funcionais iniciais; regras científicas dependem de Performance Intelligence. |
 | User Stories & Acceptance Criteria | Proposed | Jornadas e critérios iniciais para conexão de dados, performance, treino, recuperação e insights. |
 | [Product Metrics & KPIs](product-metrics-and-kpis.md) | Proposed | Proposta inicial de categorias e indicadores; sem metas numéricas. |
-| MVP Definition | Proposed | Escopo inicial planejado, sujeito a dependências e priorização. |
+| [MVP Definition](mvp-definition.md) | Proposed | Hipótese de menor conjunto para validar valor analítico e compreensão. |
 | Product Roadmap | Proposed | Sequenciamento inicial; não representa compromisso de entrega. |
 | Integrated PRD | Proposed | Consolidação planejada dos artefatos acima; requer revisão cruzada. |
 
@@ -34,7 +34,8 @@ Este arquivo registra o que foi desenvolvido no planejamento da conversa referen
 
 ## Questões em aberto
 
-- Formalizar os documentos detalhados no repositório.
+- Formalizar os documentos detalhados restantes.
 - Validar escopo e prioridades do MVP.
 - Revisar requisitos após a conclusão dos artefatos pendentes de Performance Intelligence.
 - Definir baselines e metas somente após dados reais de uso.
+- Definir o primeiro caminho de ingestão e as modalidades iniciais.
