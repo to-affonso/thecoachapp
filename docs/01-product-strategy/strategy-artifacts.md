@@ -2,7 +2,7 @@
 document_id: PS-001
 title: Product Strategy — Artifact Catalog
 status: Proposed
-version: 0.6
+version: 0.7
 last_updated: 2026-12-07
 owner: Product Strategy
 dependencies:
@@ -19,8 +19,8 @@ Este arquivo registra o que foi desenvolvido no planejamento da conversa referen
 |---|---|---|
 | Product Strategy Foundation | Proposed | Estrutura estratégica inicial desenvolvida em conversa. |
 | [Product Architecture](product-architecture.md) | Proposed | Domínios e capacidades funcionais definidos sem prescrever arquitetura técnica. |
-| Functional Requirements | Proposed | 14 requisitos funcionais referenciados; documento detalhado ainda não está nesta árvore. |
-| User Stories & Acceptance Criteria | Proposed | 17 histórias referenciadas; documento detalhado ainda não está nesta árvore. |
+| [Functional Requirements](functional-requirements.md) | Proposed | 14 requisitos funcionais consolidados a partir da conversa. |
+| [User Stories & Acceptance Criteria](user-stories-and-acceptance-criteria.md) | Proposed | 17 histórias consolidadas a partir da conversa. |
 | [Product Metrics & KPIs](product-metrics-and-kpis.md) | Proposed | Proposta inicial de categorias e indicadores; sem metas numéricas. |
 | [MVP Definition](mvp-definition.md) | Proposed | Hipótese de menor conjunto para validar valor analítico e compreensão. |
 | [Product Roadmap](product-roadmap.md) | Proposed | Sequenciamento por dependências e evidências; sem datas ou compromisso de entrega. |
@@ -35,12 +35,12 @@ Este arquivo registra o que foi desenvolvido no planejamento da conversa referen
 - Performance Intelligence é tratada como concluída na conversa, mas os documentos completos ainda precisam ser conferidos no repositório.
 - Ingestão, normalização, armazenamento e integrações dependem de Technical Architecture.
 - O planejamento pode avançar sem aprovação intermediária, mas novas recomendações devem manter o status correto.
-- Artefatos desenvolvidos na conversa devem ser incorporados ou referenciados antes de serem considerados fonte oficial.
+- Os FRs e User Stories consolidados devem ser revisados contra os documentos oficiais de Performance Intelligence.
 - O PRD não deve prometer capacidades incompatíveis com os contratos e limitações técnicas.
 
 ## Questões em aberto
 
-- Sincronizar ou verificar os documentos completos de Performance Intelligence no repositório.
-- Incorporar os documentos detalhados de FRs e User Stories.
+- Sincronizar ou verificar os documentos completos de Performance Intelligence.
+- Revisar FRs e User Stories contra Performance Intelligence.
 - Fazer revisão cruzada com Technical Architecture.
 - Consolidar PRD v1.0.
