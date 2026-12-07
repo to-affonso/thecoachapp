@@ -1,95 +1,84 @@
 ---
 document_id: TA-01
 title: Technical Architecture
-status: Approved
+status: In validation
 version: 1.0
 last_updated: 2026-12-07
 owner: Technical Architecture
 dependencies:
   - PF-001
   - PS-003
-  - PI-01 through PI-07 (v0.9 integration drafts; PR #1)
+  - PI-01–PI-07 (drafts de integração v0.9, PR #1)
 ---
 
-# Objective and scope
+# Objetivo e escopo
 
-Define a secure, low-operations architecture for the MVP. This document records the approved high-level baseline and identifies implementation choices that still require validation. It is not a production implementation specification.
+Definir uma arquitetura segura e de baixa carga operacional para o MVP. Este documento registra a direção de alto nível aprovada e separa decisões ainda propostas ou em validação. Não descreve uma implementação de produção.
 
-The product analyzes completed activities and presents evidence-based trends. It does not prescribe training or diagnose medical conditions.
+O produto analisa atividades realizadas e apresenta tendências sustentadas pelos dados. Não prescreve treinos nem faz diagnósticos médicos.
 
-# Approved MVP baseline
+# Direção de alto nível aprovada
 
-Use a modular monolith built with Next.js, React, and TypeScript. Use Supabase Auth, PostgreSQL, private Storage, and Postgres-native Queues. Deploy the web application and a bounded Node.js processing endpoint on Vercel. Keep business rules in domain modules and provider integrations behind adapters.
+Adotar um **monólito modular** com Next.js, React e TypeScript. Usar Supabase Auth, PostgreSQL e Storage privado. Hospedar a aplicação web na Vercel. Isolar lógica de domínio e integrações por módulos/adapters para permitir extrair o processamento no futuro sem alterar o domínio do produto.
 
-FIT upload is the first usable ingestion path and remains a fallback if Garmin access is delayed or unavailable. Garmin's official API is a separate adapter subject to program approval and provider terms.
+**FIT será o primeiro fluxo de ingestão utilizável** e seguirá como contingência caso o acesso Garmin atrase ou não esteja disponível. A integração Garmin oficial fica atrás de um adapter e depende de aprovação e termos do programa.
 
 ```text
-Browser
-  ├─ authenticated Next.js app (Vercel)
-  │    ├─ server routes / server components
-  │    └─ bounded Node.js job processor
-  └─ direct, authorized upload/download
-       └─ private Supabase Storage
-              └─ Supabase Postgres
-                   ├─ Auth + tenant-scoped domain data
-                   ├─ ingestion/job state + durable queue
-                   └─ versioned metric and insight outputs
+Navegador
+  ├─ Next.js (Vercel): UI, rotas server-side e endpoint Node limitado
+  └─ upload autorizado direto para Supabase Storage privado
+       └─ PostgreSQL: Auth, dados por atleta, jobs e resultados versionados
 ```
 
-# Data flow
+# Fluxo de dados
 
-1. Authenticate the athlete and authorize an upload to a user-scoped private object path.
-2. Upload FIT directly to Storage; do not proxy file bytes through a Vercel Function.
-3. Create an ingestion record and enqueue a small job reference in the same database transaction.
-4. A Node.js worker retrieves the source object, decodes it, validates fields and writes normalized activity data idempotently.
-5. Versioned calculations create metric results and eligible insights without changing source or normalized records.
-6. The UI displays import state, provenance, quality, evidence and limitations.
+1. Autenticar o atleta e autorizar upload a um caminho privado sob seu usuário.
+2. Enviar FIT diretamente ao Storage; não trafegar bytes do arquivo por uma Vercel Function.
+3. Criar registro de ingestão e referência de job/queue em uma transação no Postgres.
+4. Um worker Node busca o objeto, decodifica, valida campos e grava atividade normalizada de forma idempotente.
+5. Cálculos versionados geram métricas e insights elegíveis sem alterar dados de origem ou normalizados.
+6. A interface apresenta estado da importação, origem, qualidade, evidências e limitações.
 
-Use Postgres constraints and application idempotency together. A queue's delivery behavior does not remove the need for idempotent processing.
+A entrega de mensagens pela fila não substitui idempotência no processamento. Repetir uma tentativa não pode duplicar atividade, cálculo ou insight.
 
-# Component boundaries
+# Limites entre componentes
 
-| Component | Responsibility | Must not own |
+| Componente | Responsabilidade | Não deve assumir |
 |---|---|---|
-| Next.js UI and server routes | Authenticated product flows, query composition, upload authorization, job status | Scientific metric definitions |
-| Source adapters | Map FIT/Garmin source fields to canonical inputs while preserving provenance | Cross-source clinical or performance conclusions |
-| PostgreSQL | Transactional domain state, tenant isolation, job state, metric/insight records | Unbounded raw time-series archive |
-| Private Storage | Original source objects where retained | Public sharing of activity data |
-| Node.js worker | Bounded parse/normalize/calculate jobs and retries | Interactive presentation logic |
-| Performance Intelligence | Definitions, methods, confidence, abstention and interpretation rules | Parser/runtime or hosting choices |
+| Next.js | Fluxos autenticados, rotas, consulta e autorização de upload | Definições científicas de métricas |
+| Adapters de fonte | Mapear campos de FIT/Garmin ao contrato canônico e preservar origem | Conclusões de performance |
+| PostgreSQL | Estado transacional, isolamento por atleta, jobs e resultados | Arquivo indiscriminado de séries temporais |
+| Storage privado | Objetos de origem retidos | Compartilhamento público de dados |
+| Worker Node | Jobs limitados de parse, normalização e cálculo | Lógica de apresentação |
+| Performance Intelligence | Métricas, métodos, qualidade, abstenção e interpretação | Parser, runtime ou hospedagem |
 
-# Processing and runtime recommendation
+# Processamento assíncrono
 
-Use a durable Supabase Queue for work that must survive request termination. Trigger a bounded Node.js worker in the Next.js deployment, with Supabase Cron as the periodic drain/backstop; optionally invoke the worker immediately after enqueue to reduce latency. Each invocation processes a small bounded batch, records outcome, and leaves failed work retryable. Do not process a whole athlete history in one HTTP request.
+**Proposed:** usar Supabase Queues para jobs que precisam sobreviver ao término de uma requisição. Um endpoint Node limitado na aplicação Vercel drena pequenos lotes; Supabase Cron pode acioná-lo periodicamente, com disparo imediato opcional após ingestão. Jobs guardam referências e estado, nunca bytes FIT ou medidas fisiológicas.
 
-The official Garmin FIT JavaScript SDK is published as an ESM package for Node.js 14+; however, its custom Garmin FIT SDK License Agreement is not an OSI open-source license and contains usage/redistribution restrictions. The parser is therefore **In validation** pending legal review of its fit for this customer-facing service. If it is not authorized, select a separately licensed parser and validate it against the representative FIT corpus. After license clearance, run a single compatibility gate for required Node APIs, memory, duration, malformed-file behavior, and field support. If the chosen decoder cannot run within Vercel's limits, move only the worker to a Node-compatible container/runtime; keep the domain contract and Postgres queue.
+Essa opção reduz serviços externos e mantém a fila junto ao Postgres. Supabase Queues e Cron têm limites e maturidade que devem ser confirmados no plano escolhido. Se o decoder não couber no runtime ou gerar backlog recorrente, extrair somente o worker.
 
-# Decisions and alternatives
+# Decisões e status
 
-| Decision | Status | Rationale / trade-off |
+| Decisão | Status | Motivo / trade-off |
 |---|---|---|
-| Modular monolith | Approved | Low operational burden and clear module boundaries; split only after measured bottlenecks |
-| Next.js + React + TypeScript | Approved | Fits the web product and server/client requirements |
-| Supabase Auth + PostgreSQL + private Storage | Approved | Managed auth, transactional domain store, private object storage and RLS |
-| Vercel for web and bounded Node route | Approved for MVP baseline | Simple Git deployment; runtime limits require small jobs and direct object upload |
-| Supabase Queues for durable job state | Proposed | Keeps queue with Postgres; uses a beta queue module and adds scheduling/worker operations |
-| FIT first, Garmin adapter later | Approved | FIT works without provider approval and can bootstrap historical imports |
-| Astryx | In validation | Project direction; beta maturity and compatibility require a small UI prototype |
-| Apache ECharts | In validation | Select only if required chart types and accessibility needs justify it |
-| Separate services / warehouse | Deferred | No workload evidence justifies their operational and data duplication cost |
+| Monólito modular | Approved | Menos operação; módulos podem ser extraídos por necessidade medida |
+| Next.js + React + TypeScript | Approved | Base do produto web e rotas server-side |
+| Supabase Auth, Postgres e Storage privado | Approved | Auth gerenciado, transações, armazenamento de objetos e RLS |
+| Vercel para web e rotas Node limitadas | Approved para baseline do MVP | Deploy integrado; exige jobs limitados e upload direto |
+| Supabase Queues + Cron | Proposed | Postgres-native, mas adiciona operação e depende de recursos em evolução |
+| FIT como primeira ingestão; Garmin como adapter | Approved | Importação histórica não depende de aprovação de API |
+| Astryx e Apache ECharts | In validation | Validar compatibilidade, acessibilidade e necessidades reais de UI/gráficos |
+| Microsserviços e warehouse | Deferred | Sem evidência de volume que justifique custo e operação |
 
-# Scaling triggers
+# Parser FIT: gate identificado
 
-Revisit the worker runtime if representative files exceed function CPU/memory/duration limits, imports repeatedly backlog, or parser compatibility fails. Revisit database or analytics storage only after query, storage, and cost measurements show a real constraint. Extract the worker before splitting other product modules.
+O SDK JavaScript oficial da Garmin publica-se para Node.js 14+ e ESM, mas usa um acordo de licença próprio com restrições de uso e distribuição; não é uma licença open source permissiva padrão. **Revisão jurídica é necessária antes de adotá-lo num serviço voltado a clientes.** Se a licença não cobrir o uso pretendido, selecionar outro parser e verificar sua paridade com o corpus FIT.
 
-# Dependencies and open decisions
+Após a liberação de licença, validar uma vez: APIs Node necessárias, memória, duração, arquivos malformados e cobertura dos campos usados. Se o parser exceder limites da Vercel, mover apenas o worker.
 
-- PI v0.9 in [PR #1](https://github.com/to-affonso/thecoachapp/pull/1) is an integration draft; use it as the working contract, preserving its statuses.
-- Product Strategy's [MVP definition](../01-product-strategy/mvp-definition.md) remains Proposed and leaves first production source and modality coverage open.
-- Parser package and representative-file behavior are a finite validation item. **Human/legal blocker:** confirm the official Garmin FIT SDK license permits the intended SaaS use before adopting it; if unresolved or not permitted, choose another parser.
-- Retention, consent and deletion policy are proposed in TA-05 and require review before production ingestion.
-- Queue/Cron operational choice should be verified against the chosen Supabase and Vercel plans before deployment.
+# Gatilhos de escala e encerramento
 
-# Completion criteria
+Reavaliar worker se os arquivos representativos excederem limites de CPU/memória/duração ou se houver backlog recorrente. Reavaliar banco/armazenamento analítico após medições reais de latência, volume e custo.
 
-This architecture is complete for MVP planning when component boundaries, FIT-first data flow, job lifecycle, security boundary, fallback path, scaling triggers, and unresolved deployment gates are explicit. Production readiness is a later implementation and privacy review gate.
+A arquitetura para MVP está documentada quando limites de componentes, fluxo FIT, estado dos jobs, segurança, contingência e gates externos estiverem claros. Implementação, validação jurídica e produção são etapas posteriores.
