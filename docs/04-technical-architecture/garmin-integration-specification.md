@@ -58,4 +58,4 @@ Antes da produção, registrar produtos e escopos autorizados; entrega, históri
 
 # Critérios de encerramento
 
-A especificação está completa quando adapter, sincronização, idempotência, contingência FIT e gates estiverem definidos. Acesso Garmin é dependência externa de lançamento, não impede concluir a arquitetura FIT-first.
+A especificação está completa quando adapter, sincronização, idempotência, contingência FIT e gates estiverem definidos. Acesso Garmin é dependência externa de lançamento, não impede concluir a arquitetura FIT-first.\n\n# Referências oficiais\n\n- [Garmin Connect Developer Program](https://developer.garmin.com/gc-developer-program/)\n- [Garmin FIT SDK](https://developer.garmin.com/fit/get-the-sdk/)\n- [Garmin FIT JavaScript SDK](https://github.com/garmin/fit-javascript-sdk)\n- [Licença do FIT SDK JavaScript](https://github.com/garmin/fit-javascript-sdk/blob/main/LICENSE.txt)
