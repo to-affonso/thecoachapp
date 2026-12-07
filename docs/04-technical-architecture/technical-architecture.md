@@ -62,7 +62,7 @@ Use Postgres constraints and application idempotency together. A queue's deliver
 
 Use a durable Supabase Queue for work that must survive request termination. Trigger a bounded Node.js worker in the Next.js deployment, with Supabase Cron as the periodic drain/backstop; optionally invoke the worker immediately after enqueue to reduce latency. Each invocation processes a small bounded batch, records outcome, and leaves failed work retryable. Do not process a whole athlete history in one HTTP request.
 
-The FIT parser and exact worker runtime remain **In validation** until one representative corpus is decoded in the target Node.js runtime. This is a single compatibility gate: package license, required Node APIs, memory, duration, malformed-file behavior, and supported fields. If the chosen decoder cannot run within Vercel's limits, move only the worker to a Node-compatible container/runtime; keep the domain contract and Postgres queue.
+The official Garmin FIT JavaScript SDK is published as an ESM package for Node.js 14+; however, its custom Garmin FIT SDK License Agreement is not an OSI open-source license and contains usage/redistribution restrictions. The parser is therefore **In validation** pending legal review of its fit for this customer-facing service. If it is not authorized, select a separately licensed parser and validate it against the representative FIT corpus. After license clearance, run a single compatibility gate for required Node APIs, memory, duration, malformed-file behavior, and field support. If the chosen decoder cannot run within Vercel's limits, move only the worker to a Node-compatible container/runtime; keep the domain contract and Postgres queue.
 
 # Decisions and alternatives
 
@@ -86,7 +86,7 @@ Revisit the worker runtime if representative files exceed function CPU/memory/du
 
 - PI v0.9 in [PR #1](https://github.com/to-affonso/thecoachapp/pull/1) is an integration draft; use it as the working contract, preserving its statuses.
 - Product Strategy's [MVP definition](../01-product-strategy/mvp-definition.md) remains Proposed and leaves first production source and modality coverage open.
-- Parser package, license, compatibility, and representative-file behavior are a finite validation item.
+- Parser package and representative-file behavior are a finite validation item. **Human/legal blocker:** confirm the official Garmin FIT SDK license permits the intended SaaS use before adopting it; if unresolved or not permitted, choose another parser.
 - Retention, consent and deletion policy are proposed in TA-05 and require review before production ingestion.
 - Queue/Cron operational choice should be verified against the chosen Supabase and Vercel plans before deployment.
 
