@@ -14,67 +14,47 @@ dependencies:
   - TA-03
 ---
 
-# Objective
+# Objetivo
 
-Specify the technical execution and persistence boundary for Performance Intelligence. Scientific formulas, thresholds, confidence rules and interpretations remain owned by Performance Intelligence.
+Definir execução e persistência de Performance Intelligence. Fórmulas, thresholds, regras de confiança e interpretação pertencem a PI, não a este documento.
 
-# Execution pipeline
+# Pipeline
 
 ```text
-normalized inputs
-  → eligibility / data-quality checks
-  → versioned calculation run
-  → metric results
-  → insight rules (or abstention)
-  → evidence links and output
+entradas normalizadas
+  → elegibilidade e qualidade
+  → cálculo versionado
+  → resultados de métricas
+  → regras de insight ou abstenção
+  → evidências e saída
 ```
 
-Each stage writes a state and bounded error code. Processing is repeatable and idempotent; a retry must not duplicate an activity, metric result or insight. A recalculation creates a new run/version and preserves prior results for audit rather than mutating historical outputs in place.
+Cada estágio registra estado e erro limitado. Reprocessamento é idempotente. Recalcular cria nova execução/versão e preserva resultados anteriores para auditoria.
 
-# Calculation registry
+# Registro de cálculos
 
-Every calculation/insight implementation registers:
+Cada implementação registra: `algorithm_id` e versão semântica; owner e status; métricas de entrada, cobertura/unidades; modalidade e janela; referência ao método PI; condições de qualidade/abstenção; chave/unidade/precisão de saída; versão do schema; validações e limitações.
 
-- stable `algorithm_id` and semantic version;
-- owner and status (Proposed, In validation, Approved);
-- input metric keys, required coverage and units;
-- modality and time window;
-- method/formula reference owned by PI;
-- quality/abstention preconditions;
-- output key, unit, precision and payload schema version;
-- validation reference and limitations.
+Só conclusões baseadas em itens PI **Approved** podem ser apresentadas como conclusões de produção. Valores registrados pela fonte podem ser exibidos como dados da fonte com origem/qualidade; cálculos Proposed/In validation ficam em avaliação interna ou exploração claramente identificada.
 
-Only PI items marked Approved may be exposed as production conclusions. Proposed or In validation outputs can be used in internal evaluation or clearly labeled exploration, subject to product policy.
+# Resultados e linhagem
 
-# Results and lineage
+Resultado de métrica registra valor nullable, unidade, modalidade/período, natureza e fonte, versão, fingerprint das entradas, qualidade, confiança quando definida e limitações. Medidas da fonte permanecem distintas de cálculos.
 
-A metric result records value (nullable), unit, modality, period, source/nature, calculation version, input fingerprint, data quality, confidence where defined, and limitations/reference. Preserve measured/source-provided values distinctly from calculated results.
+Insight registra conclusão, tipo, contexto, referências de evidência, período, confiança, limitações, modo de apresentação e proveniência. Confiança do insight segue as regras PI e não pode exceder a confiança dos insumos. Não inventar score agregado se PI não definiu método.
 
-An insight records conclusion, type, context, evidence references, period, confidence, limitations, mode visibility and provenance. Store enough evidence links to re-render or audit the conclusion without copying entire source files into the analytics database.
+# Suficiência, abstenção e recálculo
 
-The confidence of an insight must not exceed the governing PI rule for its inputs. Do not manufacture an aggregate confidence number when PI has not specified one.
+Antes do cálculo, conferir campos, faixas válidas, cobertura temporal, modalidade e baseline. Se insuficiente, registrar razão da abstenção e explicar o que falta. Nunca converter ausência em zero.
 
-# Data sufficiency and abstention
+Mudança de fonte/normalização invalida execuções dependentes via fingerprint. Recalcular só atleta/métrica/janela afetados; manter runs antigos com status superseded. Retries têm backoff e falhas determinísticas vão para inspeção. Detectores sintéticos não viram alertas de produção; associação temporal não vira causalidade.
 
-Before running a model, check required field presence, valid ranges, temporal coverage, modality and baseline requirements. If insufficient, create an explicit non-result/abstention reason and the missing-data explanation. Never coerce absent observations to zero or silently drop limitations.
+# Contrato para interface e monitoramento
 
-# Recalculation and invalidation
+UI consome DTOs versionados, não linhas SQL. PI-07 ainda é draft; publicar somente campos definidos, mantendo nullable e versão do schema. Entender/Investigar/Correlacionar altera profundidade de apresentação, não o modelo analítico.
 
-- A changed source/normalization version invalidates dependent runs by input fingerprint.
-- Recalculate only affected athlete, metric and time window.
-- Keep old runs queryable with superseded status and source snapshot references.
-- Use a bounded job, retry with backoff, and quarantine repeated deterministic failures for review.
-- Do not use synthetic detector results as production alerts.
-- Do not infer causation from temporal association.
+Monitorar volume/duração por estágio, retries, abstenções por motivo, erros de parser, jobs atrasados e versão de cálculo. Nunca logar medidas fisiológicas, localização precisa, payloads, tokens ou signed URLs.
 
-# API/output boundary
+# Critérios de encerramento
 
-The UI consumes stable, versioned metric and insight DTOs, not internal SQL rows. The PI-07 schema is a draft; publish only fields already defined there, with schema version and nullable fields. UI modes are presentation-depth selectors, not separate analytics models.
-
-# Monitoring
-
-Track counts and durations by processing stage, retries, abstentions by reason, parser errors, stale jobs, and calculation version. Avoid logging physiological values, precise location, raw payloads, tokens or signed URLs. Metrics should be operational aggregates, not another athlete profile.
-
-# Completion criteria
-
-This engine specification is complete when job lifecycle, versioning, lineage, abstention, recalculation, output contract and production-status gates are explicit. Formula validation and scientific approval remain in Performance Intelligence.
+Documento completo quando lifecycle, versionamento, linhagem, abstenção, recálculo, saída e gates de status estiverem definidos. Validação científica continua com PI.
