@@ -2,7 +2,7 @@
 document_id: PS-001
 title: Product Strategy — Artifact Catalog
 status: Proposed
-version: 0.3
+version: 0.4
 last_updated: 2026-12-07
 owner: Product Strategy
 dependencies:
@@ -22,7 +22,7 @@ Este arquivo registra o que foi desenvolvido no planejamento da conversa referen
 | User Stories & Acceptance Criteria | Proposed | Jornadas e critérios iniciais para conexão de dados, performance, treino, recuperação e insights. |
 | [Product Metrics & KPIs](product-metrics-and-kpis.md) | Proposed | Proposta inicial de categorias e indicadores; sem metas numéricas. |
 | [MVP Definition](mvp-definition.md) | Proposed | Hipótese de menor conjunto para validar valor analítico e compreensão. |
-| Product Roadmap | Proposed | Sequenciamento inicial; não representa compromisso de entrega. |
+| [Product Roadmap](product-roadmap.md) | Proposed | Sequenciamento por dependências e evidências; sem datas ou compromisso de entrega. |
 | Integrated PRD | Proposed | Consolidação planejada dos artefatos acima; requer revisão cruzada. |
 
 ## Dependências registradas
