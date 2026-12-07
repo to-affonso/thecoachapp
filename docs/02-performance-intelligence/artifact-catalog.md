@@ -2,7 +2,7 @@
 document_id: PI-001
 title: Performance Intelligence — Artifact Catalog
 status: In validation
-version: 0.1
+version: 0.2
 last_updated: 2026-12-07
 owner: Performance Intelligence
 dependencies:
@@ -11,36 +11,27 @@ dependencies:
 
 # Catálogo de artefatos
 
-O contexto atual substancia a existência de **nove artefatos concluídos** e **cinco artefatos pendentes** na frente de Performance Intelligence. Os documentos-fonte completos não estão disponíveis nesta inicialização; por isso, este catálogo não inventa títulos, fórmulas, dependências ou conclusões para os itens que não podem ser confirmados.
+Este catálogo registra o pacote de integração **Performance Intelligence v0.9**. Os documentos abaixo são drafts e não substituem os documentos-fonte originais, que não estavam acessíveis para reconciliação linha a linha.
 
-## Concluídos
+## Pacote v0.9
 
-**Total substanciado: 9 artefatos.**
+| ID | Artefato | Status | Observação |
+|---|---|---|---|
+| PI-01 | Metric Dictionary | Proposed | Consolidação de taxonomia e regras de métricas |
+| PI-02 | Data Availability, Provenance & Quality Matrix | Proposed | Disponibilidade, linhagem e qualidade |
+| PI-03 | Calculation & Analytical Models | Proposed | Fórmulas, dependências e limites |
+| PI-04 | Insight Generation & Interpretation Rules | Proposed | Evidências, interpretação e abstention |
+| PI-05 | Data Quality & Confidence Framework | Proposed | Qualidade e confiança A–D |
+| PI-06 | Validation, Calibration & Model Registry | In validation | Governança e evidência empírica |
+| PI-07 | Outputs & Data Contracts | Proposed | Saídas para aplicação e domínios consumidores |
+| PI-AUDIT-01 | Final Consistency Audit | In validation | Limitações de reconciliação |
+| PI-VAL-01 | Empirical Validation & Limitations Register | In validation | Evidências e restrições do corpus |
+| PI-CLOSE-01 | Final Delivery & Closure Plan | Proposed | Critérios de fechamento do domínio |
 
-Títulos explicitamente identificáveis no contexto disponível:
+## Limitação de fonte
 
-1. Metric Dictionary
-2. Data Availability Matrix
-3. Metric Calculation Methodology
-4. Data Quality and Confidence
-5. Training Load Models
-6. EILF Model Specification
-
-Os três artefatos concluídos restantes são mantidos como itens catalogados sem reconstrução de título ou conteúdo até que suas fontes sejam incorporadas ao repositório.
-
-## Pendentes
-
-**Total substanciado: 5 artefatos.**
-
-Os cinco artefatos pendentes são referenciados no contexto como trabalho restante para finalizar metodologias, regras de interpretação, validação/calibração e outputs/data contracts. Seus títulos e conteúdos não são inferidos aqui.
+O catálogo anterior substancia nove artefatos concluídos e cinco pendentes, mas identifica nominalmente apenas seis dos nove concluídos. Por isso, este pacote não infere títulos, fórmulas ou decisões ausentes. A publicação nesta branch é uma entrega de revisão; não é aprovação nem substituição dos originais.
 
 ## Regra de uso
 
-Nenhum item deste catálogo deve ser interpretado como uma especificação técnica completa. Antes de orientar implementação, cada artefato deve ser incorporado com definição, origem, fórmula ou método quando aplicável, dependências, periodicidade, limitações, interpretação e confiabilidade.
-
-## Próximos registros
-
-- Incorporar os nove documentos concluídos a partir de suas fontes reais.
-- Nomear e documentar os cinco artefatos pendentes.
-- Revisar dependências com Product Strategy e Technical Architecture.
-- Registrar validação, versionamento e mudanças metodológicas.
+Antes de orientar implementação, cada artefato deve ser reconciliado com sua fonte, registrar definição, origem, fórmula/método quando aplicável, dependências, periodicidade, limitações, interpretação e confiabilidade.
