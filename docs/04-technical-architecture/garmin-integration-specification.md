@@ -52,7 +52,7 @@ Do not persist Garmin credentials in client storage, URLs, logs or application a
 
 # FIT-first fallback contract
 
-FIT import uses the same source adapter boundary. Each upload creates a source object and ingestion record; decoding results are normalized into provider-independent activity, segment and selected observation records. Preserve the FIT file hash, parser version and field-quality report. The original FIT may be reprocessed only while it is retained.
+FIT import uses the same source adapter boundary. Each upload creates a source object and ingestion record; decoding results are normalized into provider-independent activity, segment and selected observation records. Preserve the FIT file hash, parser version and field-quality report. The original FIT may be reprocessed only while it is retained. Garmin publishes an official JavaScript decoder, `@garmin/fitsdk`, supporting Node.js 14+ and ESM. Its package points to a custom FIT SDK License Agreement rather than a standard permissive open-source license; the agreement includes restrictions on use and distribution. Do not adopt it for the customer-facing service until qualified legal review confirms the intended use is within the grant. If not, assess an alternative parser and validate field parity against the corpus.
 
 Deduplication:
 - Preferred key: athlete + provider + stable provider activity ID.
