@@ -9,65 +9,55 @@ dependencies:
   - TA-01
   - TA-02
   - TA-03
-  - LGPD review before production
+  - revisão LGPD antes de produção
 ---
 
-# Objective
+# Objetivo
 
-Define technical controls for sensitive sports, physiological and location data. This is an engineering baseline, not a substitute for legal review of controller/processor roles, notices, consent and lawful basis.
+Definir controles técnicos para dados esportivos, fisiológicos e de localização. Este documento não substitui revisão jurídica de papéis, finalidade, base legal, consentimento e avisos.
 
-# Data classification
+# Classificação e tratamento
 
-| Class | Examples | Default handling |
+| Classe | Exemplos | Tratamento padrão |
 |---|---|---|
-| Account identifiers | Supabase user ID, email | Keep authentication data separate from activity analytics |
-| Sensitive activity/health context | HR, HRV, sleep, training history | Athlete-scoped access, minimal collection, no sensitive logs |
-| Precise location | GPS points and routes in FIT | Avoid collection unless a named product feature needs it; restrict access and display |
-| Source credentials | OAuth refresh/access tokens | Encrypt server-side, least privilege, rotate/revoke |
-| Derived analytics | Metrics, confidence, insights | Same tenant protections as underlying athlete data |
-| Operational metadata | ingestion state, hashes, errors | No payload values, tokens or location in error text |
+| Conta | ID Supabase, email | Separar autenticação de analytics |
+| Esporte/saúde | FC, HRV, sono, histórico | Acesso por atleta, coleta mínima, sem logs sensíveis |
+| Localização precisa | GPS/rotas em FIT | Não coletar sem caso de uso; restringir acesso/exibição |
+| Credenciais | Tokens Garmin | Criptografia server-side, menor privilégio, rotação/revogação |
+| Analytics derivados | Métricas, confiança, insights | Mesma proteção do dado subjacente |
+| Metadados operacionais | Estado, hash, erros | Sem medidas, tokens, payload ou localização em mensagens de erro |
 
-# Access controls
+# Controles de acesso
 
-- Supabase Auth is the identity source; derive `athlete_id` from the verified identity, never from a client-supplied owner field.
-- Enable RLS on every exposed table and write separate least-privilege policies/grants for select, insert, update and delete.
-- Keep the Storage bucket private; object paths include the authenticated owner identifier and Storage policies verify it.
-- Use short-lived signed upload/download URLs. A signed URL is a bearer capability; never log or share it broadly.
-- Keep Supabase secret/service-role keys and Garmin secrets only in server-side secret storage; never ship them to the browser.
-- Do not expose queue tables/functions to client roles.
-- Background jobs using privileged keys must re-check owner, source object and target activity relationships before writes.
-- Use composite tenant foreign keys and RLS together; neither replaces the other.
+- Supabase Auth é a identidade. Derivar `athlete_id` da identidade verificada, nunca de um owner enviado pelo cliente.
+- Habilitar RLS em toda tabela exposta e definir policies/grants separados por operação.
+- Buckets privados; Storage policies verificam o owner do caminho.
+- Signed URLs curtas são bearer capabilities: não registrar em logs nem compartilhar.
+- Chaves secret/service-role e credenciais Garmin ficam apenas no servidor; nunca no browser.
+- Não expor tabelas/funções de queue a roles cliente.
+- Worker privilegiado revalida owner, source object e atividade antes de escrever.
+- Usar FKs compostas tenant-scoped e RLS juntos.
 
-# Upload and source-file protection
+# Upload e arquivos de origem
 
-Accept FIT only for the FIT path; validate extension, content structure, size and parse outcome. Write to a randomized, non-public object key. Do not use user-provided filenames as object paths. Use signed direct-to-Storage upload to avoid proxying file bodies through the app server. Apply per-user limits/rate limits and quarantine malformed objects.
+Aceitar FIT no fluxo FIT; validar extensão, conteúdo, tamanho e parse. Usar object key aleatório, não nome fornecido pelo usuário. Upload direto ao Storage com autorização de curta duração evita o limite de payload das funções da aplicação. Aplicar limites por usuário, rate limits e quarentena para arquivos inválidos.
 
-# Consent, disconnect and lifecycle
+# Consentimento, retenção e exclusão
 
-Record provider, requested scopes, consent text/version, granted/revoked time, and source of authorization. On Garmin disconnect, stop future ingestion and revoke/delete tokens; existing records follow the published user choice and retention policy.
+Guardar fonte, escopos, versão do texto de consentimento, tempos de concessão/revogação e método de autorização. Ao desconectar Garmin, parar ingestão futura e revogar/excluir tokens. Dados existentes seguem a política informada ao usuário.
 
-**Proposed retention default:** keep the original FIT in a private bucket while the athlete account is active because it supports provenance, correction and reprocessing; allow early deletion of source files without deleting normalized activity if the user chooses; delete all athlete rows, objects, tokens, queue items and derived outputs on account deletion. This proposal requires product/privacy approval and must be reflected in the user-facing notice before real-user launch.
+**Retenção proposta:** guardar FIT original em bucket privado enquanto a conta estiver ativa para proveniência, correção e reprocessamento; permitir exclusão antecipada do FIT sem apagar atividade normalizada quando o usuário solicitar; ao excluir a conta, apagar linhas, objetos, tokens, jobs e resultados derivados. Isso requer aprovação de produto/privacidade e deve constar no aviso antes de usuários reais.
 
-Deletion must be an auditable workflow covering Postgres, Storage, queue/archive tables, backups according to provider capabilities, and any derived records. Do not promise deletion from immutable backups beyond vendor controls; document actual timelines.
+Fluxo de exclusão cobre Postgres, Storage, queue/archives e derivados, dentro dos recursos de cada provedor. Não prometer remoção imediata de backups imutáveis; documentar prazos reais.
 
-# Application security baseline
+# Segurança da aplicação
 
-- Verify authentication at every server route; protect mutations against CSRF where cookie-authenticated.
-- Validate all external/provider payloads against schemas and enforce request/job size bounds.
-- Apply rate limits to login, upload URL creation, sync, and job retry routes.
-- Use secure, HttpOnly, SameSite cookies and a restrictive Content Security Policy.
-- Redact secrets and sensitive payloads from logs, tracing, error reporting and support exports.
-- Maintain dependency updates, secret rotation, backup/restore procedures and incident response.
-- Separate local, staging and production projects; use synthetic or consented data outside production.
+Verificar auth em toda rota; proteger mutações contra CSRF quando aplicável; validar payloads externos; limitar tamanho e frequência de upload/sync/retry; usar cookies Secure, HttpOnly e SameSite e CSP restritiva; redigir segredos/dados sensíveis de logs e tracing; atualizar dependências, rotacionar secrets, manter backups e resposta a incidentes; separar projetos local, staging e produção e usar dados sintéticos fora de produção.
 
-# Privacy gates before production
+# Gates antes de produção
 
-- Confirm the product's LGPD roles, purposes, lawful bases, consent model, notice and data-subject procedures with qualified counsel.
-- Set final retention periods and source deletion behavior.
-- Verify vendor DPAs, data residency, subprocessors, security posture and incident terms for Vercel, Supabase and Garmin.
-- Complete a privacy/security review for precise GPS retention and any third-party analytics.
-- Establish user export, correction, deletion and consent withdrawal workflows.
+Revisão jurídica qualificada para papéis LGPD, finalidade, base legal, consentimento, aviso e direitos do titular; aprovar prazo de retenção/exclusão; revisar DPA, região, subprocessadores e incidentes dos vendors; avaliar retenção de GPS e analytics terceirizado; implementar exportação, correção, exclusão e revogação de consentimento.
 
-# Completion criteria
+# Critérios de encerramento
 
-This document is complete as an engineering design when ownership, RLS, private storage, privileged-worker controls, secrets, consent metadata, retention proposal and deletion path are explicit. The launch gate is completion of the legal/privacy items above; this does not reopen the architecture work.
+O desenho técnico está completo quando ownership, RLS, Storage privado, worker privilegiado, secrets, metadados de consentimento, retenção proposta e exclusão estiverem explícitos. Gates jurídicos bloqueiam lançamento com dados reais, não a conclusão da especificação.
