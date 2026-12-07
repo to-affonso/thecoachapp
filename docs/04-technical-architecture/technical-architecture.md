@@ -21,7 +21,7 @@ O produto analisa atividades realizadas e apresenta tendências sustentadas pelo
 
 Adotar um **monólito modular** com Next.js, React e TypeScript. Usar Supabase Auth, PostgreSQL e Storage privado. Hospedar a aplicação web na Vercel. Isolar lógica de domínio e integrações por módulos/adapters para permitir extrair o processamento no futuro sem alterar o domínio do produto.
 
-**FIT será o primeiro fluxo de ingestão utilizável** e seguirá como contingência caso o acesso Garmin atrase ou não esteja disponível. A integração Garmin oficial fica atrás de um adapter e depende de aprovação e termos do programa.
+**FIT será o primeiro fluxo técnico de ingestão para desenvolvimento e validação**, além de contingência se o acesso Garmin atrasar ou não estiver disponível. A fonte de produção e modalidades iniciais continuam abertas em Product Strategy. A integração Garmin oficial fica atrás de um adapter e depende de aprovação e termos do programa.
 
 ```text
 Navegador
