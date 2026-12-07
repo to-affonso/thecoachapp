@@ -9,66 +9,61 @@ dependencies:
   - TA-01
   - TA-03
   - TA-05
-  - expected usage assumptions before launch
+  - premissas de uso antes do lançamento
 ---
 
-# Objective
+# Objetivo
 
-Keep MVP infrastructure small and measurable. Prices and quotas below were checked against vendor documentation on 2026-12-07, are in USD, and exclude tax, currency conversion and usage outside included allowances.
+Manter a infraestrutura do MVP pequena e mensurável. Preços abaixo conferidos em 2026-12-07, em USD, antes de impostos, câmbio e excedentes.
 
-# Environment layout
+# Ambientes
 
-| Environment | Purpose | Data |
+| Ambiente | Uso | Dados |
 |---|---|---|
-| Local | Developer iteration and migration validation | Synthetic or explicitly consented test fixtures |
-| Preview/staging | Review integration and end-to-end workflow | Synthetic/de-identified fixtures; no production credentials |
-| Production | User accounts and athlete data | Real data after privacy/security launch gates |
+| Local | Desenvolvimento e validação de migrations | Dados sintéticos ou fixtures com consentimento |
+| Preview/staging | Revisão integrada | Dados sintéticos/desidentificados; sem credenciais de produção |
+| Produção | Contas e dados de atletas | Somente após gates de segurança e privacidade |
 
-Use separate Supabase projects for production and non-production. Keep schema changes in reviewed migrations, apply them forward, and maintain a tested backup/restore procedure before real-user launch. Vercel preview deployments must not point at production athlete data by default.
+Usar projetos Supabase separados para produção e não-produção. Manter migrations revisáveis, aplicar mudanças para frente e validar backup/restore antes de usuários reais. Previews Vercel não devem acessar dados de produção por padrão.
 
-# Runtime and operations
+# Runtime e operação
 
-- Vercel hosts the Next.js web app and a bounded Node.js worker endpoint.
-- Supabase provides Auth, PostgreSQL, private Storage, and (proposed) Postgres-native Queues.
-- Supabase Cron can invoke the protected worker drain endpoint periodically; the upload path may also trigger immediate processing. Keep batch size and maximum runtime bounded.
-- Use the durable queue only for job references and processing state, not FIT bytes or sensitive measurements.
-- Monitor database compute, database/storage size, egress, queue age, function duration, failed jobs, and backup health.
-- Add a separate worker host only if decoder compatibility, sustained backlog or runtime requirements exceed the managed-function design.
+- Vercel hospeda Next.js e endpoint Node limitado para worker.
+- Supabase fornece Auth, Postgres, Storage privado e, como proposta, Queues Postgres-native.
+- Supabase Cron pode chamar endpoint de drain protegido; upload também pode disparar processamento imediato. Limitar lote e duração.
+- Queue guarda referências e estado, nunca bytes FIT ou medidas.
+- Monitorar compute, tamanho DB/Storage, egress, idade da fila, duração de funções, falhas e backups.
+- Extrair worker só se compatibilidade do decoder, backlog ou limites justificarem.
 
-Supabase Edge Functions are not the default FIT parser runtime: their current hosted limits include 256 MB memory and 2 seconds CPU per isolate. The target decoder must be benchmarked in the selected Node.js runtime; if it exceeds the chosen plan limits, extract that worker as the first independent service.
+Edge Functions do Supabase não são o runtime padrão para parse FIT: limites atuais hospedados incluem 256 MB e 2s de CPU por isolate. Validar decoder em Node; extrair worker Node se ultrapassar limites.
 
-# Upload path
+# Upload
 
-The client uploads directly to private Supabase Storage using user-scoped authorization or a short-lived signed upload URL. This avoids Vercel's 4.5 MB function request/response payload limit. Supabase recommends resumable TUS uploads for files over 6 MB or unreliable networks. Set a per-bucket file limit based on the validated FIT corpus, not the platform maximum.
+Browser envia direto ao Storage privado via autorização do usuário ou signed upload URL curta. Isso evita o limite de 4,5 MB no corpo de Vercel Functions. Supabase recomenda TUS resumível para arquivos acima de 6 MB ou redes instáveis. Definir limite de bucket a partir do corpus FIT, não do teto máximo da plataforma.
 
-# Cost envelope
+# Envelope de custo
 
-| Service | Current entry reference | Main cost drivers / caveats |
+| Serviço | Referência atual | Principais fatores |
 |---|---:|---|
-| Vercel Hobby | $0 | Personal/non-commercial use; daily-only cron precision and lower function limits make it unsuitable for time-sensitive processing |
-| Vercel Pro | $20/month starting | Required for business/commercial usage; usage-based function, transfer and team charges may apply |
-| Supabase Free | $0 | 1 GB Storage, 5 GB egress and 500 MB database size; project may pause after inactivity |
-| Supabase Pro | $25/month starting | Compute per project, Storage/egress over quotas, backups and add-ons may add cost |
-| GitHub | Existing plan | Repository, Actions minutes/artifacts and private-repo features if applicable |
+| Vercel Hobby | US$ 0 | Uso pessoal/não comercial; menor duração de função e cron diário |
+| Vercel Pro | a partir de US$ 20/mês | Uso comercial; funções, transferência e seats podem gerar custo |
+| Supabase Free | US$ 0 | 1 GB Storage, 5 GB egress, 500 MB DB; projeto pode pausar por inatividade |
+| Supabase Pro | a partir de US$ 25/mês | Compute por projeto, Storage/egress acima da franquia, backups e add-ons |
+| GitHub | plano existente | Actions, artifacts e recursos de repositório privado se aplicável |
 
-A rough production service floor is about **$45/month** for one Vercel Pro seat and one Supabase Pro organization/project before taxes and overages. This is not a quote: extra Supabase environments, compute, team seats, backups, domain, observability and traffic can change it. Two separately billed Supabase projects can increase the baseline. Use current pricing pages at procurement time.
+Piso indicativo de produção: cerca de **US$ 45/mês** para um seat Vercel Pro e uma organização/projeto Supabase Pro, antes de impostos e excedentes. Não é orçamento fechado. Projetos Supabase adicionais, compute, seats, backup, domínio, observabilidade e tráfego podem elevar o valor. Revalidar preços ao contratar.
 
-For an internal personal prototype, Free/Hobby tiers may suffice within their terms and limits. Do not use Vercel Hobby for a commercial service. A public athlete pilot should have the applicable paid terms and spend caps reviewed before inviting users.
+Para protótipo pessoal, Free/Hobby pode bastar dentro dos termos. Não usar Vercel Hobby para serviço comercial. Antes de piloto público, confirmar plano, gastos e limites aplicáveis.
 
-# Cost controls
+# Controles de custo
 
-- Set bucket limits and per-user upload quotas.
-- Retain only time-series samples required by MVP features; track original FIT storage separately.
-- Avoid repeated full-history recalculation; recalculate by changed input/window and store input fingerprints.
-- Set Supabase spend controls and alerts; keep Vercel usage monitoring enabled.
-- Review one month of actual usage before raising compute or adding a service.
-- Forecast with active users, FIT file count and average size, retained months, reads, egress, calculation frequency, job duration and environment count.
+Limitar tamanho e quantidade de uploads por atleta; contar Storage de FIT separado; reprocessar janelas afetadas em vez do histórico inteiro; configurar alertas e spend caps; revisar mês real antes de escalar; estimar com atletas ativos, número/tamanho dos FIT, retenção, leituras, egress, frequência de cálculo, duração de jobs e ambientes.
 
-# Deferred infrastructure
+# Infraestrutura adiada
 
-Do not introduce a warehouse, Kafka, a dedicated streaming platform, Kubernetes or separate microservices for MVP. Reconsider only when measured workload, compliance, reliability or query needs meet an explicit scaling trigger in TA-01.
+Não introduzir warehouse, Kafka, streaming dedicado, Kubernetes ou microsserviços no MVP. Reconsiderar com gatilho mensurável de carga, conformidade, confiabilidade ou consulta.
 
-# References
+# Referências
 
 - [Vercel pricing](https://vercel.com/pricing)
 - [Vercel Function limits](https://vercel.com/docs/functions/limitations)
