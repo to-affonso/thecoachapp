@@ -60,4 +60,4 @@ Revisão jurídica qualificada para papéis LGPD, finalidade, base legal, consen
 
 # Critérios de encerramento
 
-O desenho técnico está completo quando ownership, RLS, Storage privado, worker privilegiado, secrets, metadados de consentimento, retenção proposta e exclusão estiverem explícitos. Gates jurídicos bloqueiam lançamento com dados reais, não a conclusão da especificação.
+O desenho técnico está completo quando ownership, RLS, Storage privado, worker privilegiado, secrets, metadados de consentimento, retenção proposta e exclusão estiverem explícitos. Gates jurídicos bloqueiam lançamento com dados reais, não a conclusão da especificação.\n\n# Referências oficiais\n\n- [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)\n- [Supabase Storage access control](https://supabase.com/docs/guides/storage/security/access-control)
