@@ -2,7 +2,7 @@
 document_id: PS-001
 title: Product Strategy — Artifact Catalog
 status: Proposed
-version: 0.4
+version: 0.5
 last_updated: 2026-12-07
 owner: Product Strategy
 dependencies:
@@ -18,24 +18,31 @@ Este arquivo registra o que foi desenvolvido no planejamento da conversa referen
 | Artefato | Status | Observação |
 |---|---|---|
 | Product Strategy Foundation | Proposed | Estrutura estratégica inicial desenvolvida em conversa. |
-| Functional Requirements | Proposed | Requisitos funcionais iniciais; regras científicas dependem de Performance Intelligence. |
-| User Stories & Acceptance Criteria | Proposed | Jornadas e critérios iniciais para conexão de dados, performance, treino, recuperação e insights. |
+| Product Architecture | Proposed | Domínios e capacidades funcionais referenciados na conversa; documento detalhado ainda não está nesta árvore. |
+| Functional Requirements | Proposed | 14 requisitos funcionais referenciados; documento detalhado ainda não está nesta árvore. |
+| User Stories & Acceptance Criteria | Proposed | 17 histórias referenciadas; documento detalhado ainda não está nesta árvore. |
 | [Product Metrics & KPIs](product-metrics-and-kpis.md) | Proposed | Proposta inicial de categorias e indicadores; sem metas numéricas. |
 | [MVP Definition](mvp-definition.md) | Proposed | Hipótese de menor conjunto para validar valor analítico e compreensão. |
 | [Product Roadmap](product-roadmap.md) | Proposed | Sequenciamento por dependências e evidências; sem datas ou compromisso de entrega. |
-| Integrated PRD | Proposed | Consolidação planejada dos artefatos acima; requer revisão cruzada. |
+| [Product Strategy Exit Criteria](product-strategy-exit-criteria.md) | Proposed | Critérios objetivos para encerrar Product Strategy. |
+| [Traceability Matrix](traceability-matrix.md) | Proposed | Auditoria inicial entre objetivos, capacidades, requisitos, dados, analytics e entregas. |
+| Product Analytics Specification | Proposed | Pendente de formalização. |
+| Definition of Ready & Done | Proposed | Pendente de formalização. |
+| Integrated PRD | Proposed | Consolidação planejada após revisão cruzada. |
 
 ## Dependências registradas
 
-- Métricas, metodologias, regras de interpretação e outputs dependem de Performance Intelligence.
+- Performance Intelligence é tratada como concluída na conversa, mas os documentos completos ainda precisam ser conferidos no repositório.
 - Ingestão, normalização, armazenamento e integrações dependem de Technical Architecture.
 - O planejamento pode avançar sem aprovação intermediária, mas novas recomendações devem manter o status correto.
-- Artefatos detalhados devem ser extraídos de suas conversas de origem antes de serem considerados fonte oficial.
+- Artefatos desenvolvidos na conversa devem ser incorporados ou referenciados antes de serem considerados fonte oficial.
+- O PRD não deve prometer capacidades incompatíveis com os contratos e limitações técnicas.
 
 ## Questões em aberto
 
-- Formalizar os documentos detalhados restantes.
-- Validar escopo e prioridades do MVP.
-- Revisar requisitos após a conclusão dos artefatos pendentes de Performance Intelligence.
-- Definir baselines e metas somente após dados reais de uso.
-- Definir o primeiro caminho de ingestão e as modalidades iniciais.
+- Sincronizar ou verificar os documentos completos de Performance Intelligence no repositório.
+- Incorporar os documentos detalhados de Product Architecture, FRs e User Stories.
+- Definir DoR e DoD.
+- Formalizar Product Analytics.
+- Fazer revisão cruzada com Technical Architecture.
+- Consolidar PRD v1.0.
