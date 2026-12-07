@@ -40,7 +40,7 @@ Definir o modelo relacional do MVP para ingestão de atividades e entrega de ana
 | `activity_segments` | atleta, atividade, sequência, tipo, duração | Laps/segmentos necessários |
 | `observations` | atleta, atividade, métrica, valor, unidade, horário, fonte | Medidas/estimativas selecionadas |
 | `calculation_runs` | atleta, algoritmo, versão, fingerprint, estado | Execução reprodutível |
-| `metric_results` | atleta, run, métrica, valor, unidade, modalidade, período | Métricas de origem/calculadas |
+| `metric_results` | atleta, run, métrica, valor, unidade, modalidade, período | Resultados calculados; medidas de origem ficam em `observations` |
 | `insights` | atleta, run, tipo, conclusão, período, confiança | Resultado interpretado |
 | `insight_evidence` | atleta, insight, tipo/ID da evidência | Rastreabilidade da conclusão |
 
